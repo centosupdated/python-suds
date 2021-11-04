@@ -1,123 +1,106 @@
-%global commit 94664ddd46a61d06862fa8fb6ba7b9e054214f57
-%global shortcommit %(c=%{commit}; echo ${c:0:12})
-%global py2_builddir python2
-%global py3_builddir python3
 %global srcname suds
-%global sum A python SOAP client
-%global desc \
-The suds project is a python soap web services client lib.  Suds leverages\
-python meta programming to provide an intuitive API for consuming web\
-services.  Objectification of types defined in the WSDL is provided\
-without class generation.  Programmers rarely need to read the WSDL since\
-services and WSDL based objects can be easily inspected.
 
-%if 0%{?fedora} || 0%{?rhel} > 7
-%global with_python3 1
-%global py2_deps python2-devel python2-pytest python2-six
-%else
-%global py2_deps python-devel pytest python-six
-%endif
-
-%if 0%{?rhel} > 7
-%bcond_with python2
-%else
-%bcond_without python2
-%endif
-
-
-Summary: %{sum}
+Summary: A python SOAP client
 Name:  python-suds
-Version: 0.7
-Release: 0.8.%{shortcommit}%{?dist}
-Source0: https://bitbucket.org/jurko/suds/get/%{shortcommit}.tar.bz2
-Patch0: fix_http_test.patch
+Version: 1.0.0
+Release: 1%{?dist}
+Source0: https://github.com/suds-community/suds/archive/v%{version}.tar.gz#/%{srcname}-%{version}.tar.gz
 License: LGPLv3+
-Group: Development/Libraries
 BuildArch: noarch
-URL: https://bitbucket.org/jurko/suds
+URL: https://github.com/suds-community/suds
 
-%description %{desc}
+BuildRequires: python3-devel
+BuildRequires: %{py3_dist pytest setuptools six}
 
-%if %{with python2}
-%package -n python2-%{srcname}
-BuildRequires: %{py2_deps}
-Summary:        %{sum}
-%{?python_provide:%python_provide python2-%{srcname}}
-%description -n python2-%{srcname} %{desc}
-%endif #{with python2}
+%global _description %{expand:
+The suds project is a python soap web services client lib.  Suds leverages
+python meta programming to provide an intuitive API for consuming web
+services.  Objectification of types defined in the WSDL is provided
+without class generation.  Programmers rarely need to read the WSDL since
+services and WSDL based objects can be easily inspected.}
 
-%if 0%{?with_python3}
+%description %_description
+
 %package -n python3-%{srcname}
-BuildRequires: python3-devel python3-pytest python3-six
-Summary:        %{sum}
+Summary:        %{summary}
 %{?python_provide:%python_provide python3-%{srcname}}
-%description -n python3-%{srcname} %{desc}
-%endif
+%description -n python3-%{srcname} %_description
 
 %prep
-%setup -c -q
-mv jurko-suds-%{shortcommit} %{py2_builddir}
-pushd %{py2_builddir}
-%patch0 -p1
-popd
-%if 0%{?with_python3}
-cp -a %{py2_builddir} %{py3_builddir}
-%endif
+%autosetup -p1 -n %{srcname}-%{version}
 
 %build
-%if %{with python2}
-pushd %{py2_builddir}
-%py2_build
-popd
-%endif #{with python2}
-%if 0%{?with_python3}
-pushd %{py3_builddir}
 %py3_build
-popd
-%endif
 
 %install
-%if %{with python2}
-pushd %{py2_builddir}
-%py2_install
-popd
-%endif #{with python2}
-%if 0%{?with_python3}
-pushd %{py3_builddir}
 %py3_install
-popd
-%endif
 
 %check
-%if %{with python2}
-pushd %{py2_builddir}
-%{__python2} setup.py test
-popd
-%endif #{with python2}
-%if 0%{?with_python3}
-pushd %{py3_builddir}
-%{__python3} setup.py test
-popd
-%endif
+%pytest
 
-%if %{with python2}
-%files -n python2-%{srcname}
-%{python2_sitelib}/*
-%doc %{py2_builddir}/README.rst
-%license %{py2_builddir}/LICENSE.txt
-%endif #{with python2}
-
-%if 0%{?with_python3}
 %files -n python3-%{srcname}
-%{python3_sitelib}/*
-%doc %{py3_builddir}/README.rst
-%license %{py3_builddir}/LICENSE.txt
-%endif
+%{python3_sitelib}/%{srcname}*/
+%doc README.md
+%license LICENSE.txt
 
 %changelog
-* Mon Jul 09 2018 Petr Viktorin <pviktori@redhat.com> - 0.7-0.8.94664ddd46a6
-- Don't build the python2 subpackage in rhel>7
-  https://bugzilla.redhat.com/show_bug.cgi?id=1567165
+* Fri Oct 29 2021 Scott Talbert <swt@techie.net> - 1.0.0-1
+- Update to new upstream release 1.0.0
+
+* Fri Jul 23 2021 Fedora Release Engineering <releng@fedoraproject.org> - 0.8.5-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_35_Mass_Rebuild
+
+* Tue Jun 15 2021 Scott Talbert <swt@techie.net> - 0.8.5-1
+- Update to new upstream release 0.8.5
+
+* Fri Jun 04 2021 Python Maint <python-maint@redhat.com> - 0.8.4-6
+- Rebuilt for Python 3.10
+
+* Wed Jan 27 2021 Fedora Release Engineering <releng@fedoraproject.org> - 0.8.4-5
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_34_Mass_Rebuild
+
+* Wed Jul 29 2020 Fedora Release Engineering <releng@fedoraproject.org> - 0.8.4-4
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_33_Mass_Rebuild
+
+* Fri Jun 26 2020 Scott Talbert <swt@techie.net> - 0.8.4-3
+- Modernize Python packaging; BR setuptools
+
+* Tue May 26 2020 Miro Hrončok <mhroncok@redhat.com> - 0.8.4-2
+- Rebuilt for Python 3.9
+
+* Tue Feb 18 2020 Scott Talbert <swt@techie.net> - 0.8.4-1
+- Switch to new upstream https://github.com/suds-community/suds
+
+* Thu Jan 30 2020 Fedora Release Engineering <releng@fedoraproject.org> - 0.7-0.17.94664ddd46a6
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
+
+* Sun Oct 13 2019 Miro Hrončok <mhroncok@redhat.com> - 0.7-0.16.94664ddd46a6
+- Subpackage python2-suds has been removed
+  See https://fedoraproject.org/wiki/Changes/Mass_Python_2_Package_Removal
+
+* Thu Oct 03 2019 Miro Hrončok <mhroncok@redhat.com> - 0.7-0.15.94664ddd46a6
+- Rebuilt for Python 3.8.0rc1 (#1748018)
+
+* Mon Aug 19 2019 Miro Hrončok <mhroncok@redhat.com> - 0.7-0.14.94664ddd46a6
+- Rebuilt for Python 3.8
+
+* Fri Jul 26 2019 Fedora Release Engineering <releng@fedoraproject.org> - 0.7-0.13.94664ddd46a6
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
+* Tue Jun 11 2019 Scott Talbert <swt@techie.net> - 0.7-0.12.94664ddd46a6
+- Fix FTBFS with Python 3.8 (#1719145)
+
+* Tue Jun 11 2019 Scott Talbert <swt@techie.net> - 0.7-0.11.94664ddd46a6
+- Adapt to support pytest4 (#1706285)
+
+* Sat Feb 02 2019 Fedora Release Engineering <releng@fedoraproject.org> - 0.7-0.10.94664ddd46a6
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_30_Mass_Rebuild
+
+* Sat Jul 14 2018 Fedora Release Engineering <releng@fedoraproject.org> - 0.7-0.9.94664ddd46a6
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_29_Mass_Rebuild
+
+* Tue Jun 19 2018 Miro Hrončok <mhroncok@redhat.com> - 0.7-0.8.94664ddd46a6
+- Rebuilt for Python 3.7
 
 * Fri Feb 09 2018 Fedora Release Engineering <releng@fedoraproject.org> - 0.7-0.7.94664ddd46a6
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
