@@ -28,9 +28,10 @@ services and WSDL based objects can be easily inspected.
 Summary: %{sum}
 Name:  python-suds
 Version: 0.7
-Release: 0.8.%{shortcommit}%{?dist}
+Release: 0.8.%{shortcommit}%{?dist}.2
 Source0: https://bitbucket.org/jurko/suds/get/%{shortcommit}.tar.bz2
 Patch0: fix_http_test.patch
+Patch1: bz2059753-fix-fips-issue.patch
 License: LGPLv3+
 Group: Development/Libraries
 BuildArch: noarch
@@ -59,6 +60,7 @@ Summary:        %{sum}
 mv jurko-suds-%{shortcommit} %{py2_builddir}
 pushd %{py2_builddir}
 %patch0 -p1
+%patch1 -p1
 popd
 %if 0%{?with_python3}
 cp -a %{py2_builddir} %{py3_builddir}
@@ -115,6 +117,10 @@ popd
 %endif
 
 %changelog
+* Tue Mar  8 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.7-0.8.94664ddd46a6.2
+- Fix FIPS issue
+  Resolves: rhbz#2059753
+
 * Mon Jul 09 2018 Petr Viktorin <pviktori@redhat.com> - 0.7-0.8.94664ddd46a6
 - Don't build the python2 subpackage in rhel>7
   https://bugzilla.redhat.com/show_bug.cgi?id=1567165
