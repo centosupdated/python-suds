@@ -28,7 +28,7 @@ services and WSDL based objects can be easily inspected.
 Summary: %{sum}
 Name:  python-suds
 Version: 0.7
-Release: 0.10.%{shortcommit}%{?dist}
+Release: 0.11.%{shortcommit}%{?dist}
 Source0: https://bitbucket.org/jurko/suds/get/%{shortcommit}.tar.bz2
 Patch0: fix_http_test.patch
 Patch1: bz1921920-fix-fips-issue.patch
@@ -117,7 +117,7 @@ popd
 %endif
 
 %changelog
-* Tue Mar  1 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.7-0.10.94664ddd46a6
+* Tue Mar  8 2022 Oyvind Albrigtsen <oalbrigt@redhat.com> - 0.7-0.11.94664ddd46a6
 - Fix FIPS issue
   Resolves: rhbz#1921920
 
